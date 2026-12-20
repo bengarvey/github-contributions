@@ -92,14 +92,9 @@
   .chart-title { font-size: 14px; font-weight: 600; margin: 32px 0 8px; }
   svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   .axis-label { font-size: 9px; fill: var(--text-secondary); }
-  #chart { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .year-row { display: flex; width: max-content; }
-  .year-gutter {
-    position: sticky; left: 0; z-index: 1;
-    background: var(--surface-1);
-    width: 70px; min-width: 70px;
-    padding-top: 20px;
-  }
+  .year-row { display: flex; }
+  .year-row svg { flex: 1; min-width: 0; width: 100%; max-width: 728px; height: auto; display: block; }
+  .year-gutter { width: 70px; min-width: 70px; padding-top: 20px; }
   .year-name { font-size: 12px; font-weight: 600; }
   .year-sum { font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   rect.day { shape-rendering: geometricPrecision; }
@@ -124,6 +119,10 @@
     .tile { min-width: 120px; }
     .tile .value { font-size: 22px; }
     table { display: block; overflow-x: auto; white-space: nowrap; }
+    .year-gutter { width: 44px; min-width: 44px; padding-top: 4px; }
+    .year-name { font-size: 11px; }
+    .year-sum { font-size: 10px; }
+    #chart svg text { display: none; }
   }
 </style>
 </head>
