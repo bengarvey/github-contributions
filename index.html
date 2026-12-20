@@ -95,6 +95,7 @@
   .swatch-line { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
   svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   .axis-label { font-size: 9px; fill: var(--text-secondary); }
+  .job-label { font-size: 9px; font-weight: 600; fill: var(--text-primary); }
   .year-row { display: flex; }
   .year-row svg { flex: 1; min-width: 0; width: 100%; max-width: 728px; height: auto; display: block; }
   .year-gutter { width: 70px; min-width: 70px; padding-top: 20px; }
@@ -197,6 +198,14 @@ const binOf = count => {
   return 4;
 };
 
+const JOBS = [
+  { label: 'RJMetrics', year: 2013, month: 2 },
+  { label: 'Magento', year: 2016, month: 7 },
+  { label: 'Adobe', year: 2018, month: 6 },
+  { label: 'Betterment', year: 2019, month: 1 },
+  { label: 'Common Paper', year: 2021, month: 1 },
+];
+
 function fmtDate(date) {
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
@@ -221,8 +230,8 @@ for (const [value, label] of tiles) {
   document.getElementById('tiles').appendChild(tile);
 }
 
-// Heatmap: one scrollable row per year with a sticky year label
-const ROW_H = 7 * PITCH + 14;
+// Heatmap: one row per year, scaled to fit the container
+const ROW_H = 7 * PITCH + 26;
 const gridW = 54 * PITCH;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const cellColor = ['var(--cell-0)', 'var(--cell-1)', 'var(--cell-2)', 'var(--cell-3)', 'var(--cell-4)'];
@@ -291,6 +300,27 @@ years.forEach(year => {
     svg.appendChild(rect);
   });
 
+  JOBS.filter(job => job.year === year).forEach(job => {
+    const dayIndex = (Date.UTC(year, job.month, 1) - Date.UTC(year, 0, 1)) / 86400000;
+    const week = Math.floor((startOffset + dayIndex) / 7);
+    const x = gridX + week * PITCH - 1.5;
+    const marker = document.createElementNS(SVG_NS, 'line');
+    marker.setAttribute('x1', x);
+    marker.setAttribute('x2', x);
+    marker.setAttribute('y1', 12);
+    marker.setAttribute('y2', 12 + 7 * PITCH - GAP);
+    marker.setAttribute('stroke', 'var(--text-primary)');
+    marker.setAttribute('stroke-width', 1.5);
+    svg.appendChild(marker);
+    const label = document.createElementNS(SVG_NS, 'text');
+    label.setAttribute('class', 'job-label');
+    label.setAttribute('x', x);
+    label.setAttribute('y', ROW_H - 4);
+    label.setAttribute('text-anchor', week > 44 ? 'end' : 'start');
+    label.textContent = job.label;
+    svg.appendChild(label);
+  });
+
   row.appendChild(svg);
   chartEl.appendChild(row);
 });
@@ -329,14 +359,6 @@ const movingAvg = monthly.map((point, index) => {
   const window = monthly.slice(Math.max(0, index - 2), index + 1);
   return window.reduce((sum, item) => sum + item.total, 0) / window.length;
 });
-
-const JOBS = [
-  { label: 'RJMetrics', year: 2013, month: 2 },
-  { label: 'Magento', year: 2016, month: 7 },
-  { label: 'Adobe', year: 2018, month: 6 },
-  { label: 'Betterment', year: 2019, month: 1 },
-  { label: 'Common Paper', year: 2021, month: 1 },
-];
 
 function drawLineChart() {
   const container = document.getElementById('lineChart');
