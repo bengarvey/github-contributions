@@ -199,11 +199,11 @@ const binOf = count => {
 };
 
 const JOBS = [
-  { label: 'RJMetrics', year: 2013, month: 2 },
-  { label: 'Magento', year: 2016, month: 7 },
-  { label: 'Adobe', year: 2018, month: 6 },
-  { label: 'Betterment', year: 2019, month: 1 },
-  { label: 'Common Paper', year: 2021, month: 1 },
+  { label: 'RJMetrics', year: 2013, month: 2, day: 4 },
+  { label: 'Magento', year: 2016, month: 7, day: 1 },
+  { label: 'Adobe', year: 2018, month: 6, day: 2 },
+  { label: 'Betterment', year: 2019, month: 1, day: 13 },
+  { label: 'Common Paper', year: 2021, month: 1, day: 15 },
 ];
 
 function fmtDate(date) {
@@ -301,7 +301,7 @@ years.forEach(year => {
   });
 
   JOBS.filter(job => job.year === year).forEach(job => {
-    const dayIndex = (Date.UTC(year, job.month, 1) - Date.UTC(year, 0, 1)) / 86400000;
+    const dayIndex = (Date.UTC(year, job.month, job.day) - Date.UTC(year, 0, 1)) / 86400000;
     const week = Math.floor((startOffset + dayIndex) / 7);
     const x = gridX + week * PITCH - 1.5;
     const marker = document.createElementNS(SVG_NS, 'line');
@@ -424,7 +424,8 @@ function drawLineChart() {
   lineSvg.appendChild(avgPath);
 
   JOBS.forEach((job, jobIndex) => {
-    const monthIndex = (job.year - firstYear) * 12 + job.month;
+    const daysInMonth = (Date.UTC(job.year, job.month + 1, 1) - Date.UTC(job.year, job.month, 1)) / 86400000;
+    const monthIndex = (job.year - firstYear) * 12 + job.month + (job.day - 1) / daysInMonth;
     if (monthIndex < 0 || monthIndex >= monthly.length) return;
     const x = xAt(monthIndex);
     const labelY = jobIndex % 2 === 0 ? 10 : 22;
