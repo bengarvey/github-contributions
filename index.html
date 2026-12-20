@@ -12,13 +12,13 @@
     --text-primary: #191919;
     --text-secondary: #666666;
     --border: rgba(11,11,11,0.10);
-    --cell-0: #efefef;
-    --cell-1: #cce3fd;
-    --cell-2: #6aabf1;
-    --cell-3: #2370cd;
-    --cell-4: #0e3d7e;
+    --cell-0: #ebedf0;
+    --cell-1: #9be9a8;
+    --cell-2: #40c463;
+    --cell-3: #30a14e;
+    --cell-4: #216e39;
     --ring: #191919;
-    --series-1: #257de0;
+    --series-1: #2da44e;
     --grid: #e7e7e7;
     --baseline: #c2c2c2;
   }
@@ -31,12 +31,12 @@
       --text-secondary: #9c9c9c;
       --border: rgba(255,255,255,0.10);
       --cell-0: #262626;
-      --cell-1: #0f4a96;
-      --cell-2: #2370cd;
-      --cell-3: #519ced;
-      --cell-4: #b6d5f8;
+      --cell-1: #0e4429;
+      --cell-2: #006d32;
+      --cell-3: #26a641;
+      --cell-4: #39d353;
       --ring: #efefef;
-      --series-1: #338ced;
+      --series-1: #3fb950;
       --grid: #303030;
       --baseline: #474747;
     }
@@ -49,12 +49,12 @@
     --text-secondary: #9c9c9c;
     --border: rgba(255,255,255,0.10);
     --cell-0: #262626;
-    --cell-1: #0f4a96;
-    --cell-2: #2370cd;
-    --cell-3: #519ced;
-    --cell-4: #b6d5f8;
+    --cell-1: #0e4429;
+    --cell-2: #006d32;
+    --cell-3: #26a641;
+    --cell-4: #39d353;
     --ring: #efefef;
-    --series-1: #338ced;
+    --series-1: #3fb950;
     --grid: #303030;
     --baseline: #474747;
   }
@@ -73,11 +73,13 @@
     border: 1px solid var(--border);
     border-radius: 2px;
     padding: 32px;
+    width: 100%;
     max-width: 920px;
+    min-width: 0;
   }
   header h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
   header p { margin: 0; color: var(--text-secondary); font-size: 14px; }
-  .theme-row { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+  .theme-row { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; }
   .theme-row button {
     font: inherit; font-size: 13px; color: var(--text-secondary);
     background: none; border: 1px solid var(--border); border-radius: 2px;
@@ -89,9 +91,17 @@
   .tile .label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
   .chart-title { font-size: 14px; font-weight: 600; margin: 32px 0 8px; }
   svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .year-label { font-size: 12px; font-weight: 600; fill: var(--text-primary); }
-  .year-total { font-size: 11px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .axis-label { font-size: 9px; fill: var(--text-secondary); }
+  #chart { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .year-row { display: flex; width: max-content; }
+  .year-gutter {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--surface-1);
+    width: 70px; min-width: 70px;
+    padding-top: 20px;
+  }
+  .year-name { font-size: 12px; font-weight: 600; }
+  .year-sum { font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   rect.day { shape-rendering: geometricPrecision; }
   rect.day:hover, rect.day:focus { stroke: var(--ring); stroke-width: 1.5; outline: none; }
   .legend { display: flex; align-items: center; gap: 6px; margin-top: 24px; font-size: 12px; color: var(--text-secondary); justify-content: flex-end; }
@@ -107,6 +117,14 @@
   table { border-collapse: collapse; margin-top: 16px; font-size: 13px; width: 100%; }
   th { text-align: left; color: var(--text-secondary); font-weight: 600; }
   th, td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    body.viz-root { padding: 16px 8px 48px; }
+    .card { padding: 16px; }
+    header h1 { font-size: 18px; }
+    .tile { min-width: 120px; }
+    .tile .value { font-size: 22px; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
 </style>
 </head>
 <body class="viz-root">
@@ -114,7 +132,6 @@
   <div class="theme-row">
     <header>
       <h1>bengarvey — 15 years of GitHub contributions</h1>
-      <p>Every day from January 2012 through December 2026. One row per year; darker means more contributions.</p>
     </header>
     <button id="themeBtn" type="button">Theme: auto</button>
   </div>
@@ -134,7 +151,7 @@
 const DATA = {"2012":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,3,0,0,2,4,3,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,5,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,5,1,1,1,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2013":[0,0,0,0,0,0,4,5,10,2,2,0,0,0,6,6,4,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,4,0,1,0,0,0,0,0,0,0,0,3,0,0,1,0,0,1,7,2,9,8,0,0,2,1,8,11,6,4,5,13,9,6,9,3,0,0,3,1,4,8,6,0,0,4,4,13,4,0,0,0,9,6,7,10,4,0,5,19,12,4,3,5,0,0,14,6,6,12,4,0,0,4,16,6,1,2,0,0,15,5,2,9,5,0,1,13,26,6,2,11,0,0,0,9,14,6,15,0,0,16,11,19,6,13,0,0,12,10,9,3,1,0,0,22,9,12,16,11,0,0,11,15,5,4,7,0,2,14,11,12,0,10,1,0,8,7,21,0,0,0,0,0,0,0,0,0,0,0,12,2,11,24,13,0,0,4,12,8,7,2,0,0,14,23,11,7,14,0,0,24,18,17,21,4,0,0,8,10,5,6,4,0,0,15,9,5,5,16,0,0,0,7,5,13,3,0,0,11,9,12,20,11,0,0,16,7,14,7,8,0,0,8,4,8,9,16,0,0,13,5,7,13,12,0,0,20,9,4,7,5,0,7,15,10,7,20,12,0,0,11,12,6,15,5,0,0,5,14,2,2,2,0,0,4,8,3,6,8,0,0,5,4,4,3,0,0,0,1,11,12,7,6,0,0,35,7,6,0,0,0,0,11,11,15,8,5,0,0,15,18,9,9,11,0,0,3,3,5,7,5,0,0,14,8,0,0,8,0,0,6,11],"2014":[0,14,10,0,0,19,16,13,18,8,0,4,12,6,7,13,3,0,0,3,0,14,15,9,0,15,5,15,9,18,15,0,0,13,27,7,9,15,0,0,11,13,9,5,3,0,0,2,5,4,15,5,0,0,11,9,8,2,6,0,0,16,12,14,10,9,0,0,14,5,15,9,2,0,0,12,15,3,20,1,0,0,13,8,14,14,10,0,2,14,21,11,10,4,1,0,7,2,7,20,21,0,0,9,4,16,15,21,1,0,8,12,7,1,3,0,0,8,10,18,3,11,0,0,18,13,16,21,12,0,0,13,17,13,17,11,0,0,11,12,4,8,1,1,0,0,2,18,10,13,0,0,14,35,28,13,19,0,0,16,30,28,7,4,0,0,18,16,14,19,19,0,2,24,9,12,15,21,0,3,18,40,5,16,0,0,11,20,25,11,20,0,0,0,0,16,17,3,0,0,1,8,10,14,31,10,0,0,10,26,8,4,8,2,0,9,9,1,12,9,0,0,19,7,1,21,7,0,0,0,0,0,0,0,0,0,16,10,13,6,11,0,0,0,9,1,0,4,0,0,11,7,6,4,6,0,0,5,4,3,11,3,0,1,11,1,8,12,6,0,0,15,10,7,2,4,0,0,5,0,2,1,3,0,0,9,11,12,12,15,8,0,8,7,7,1,4,0,0,14,15,1,0,0,0,1,0,4,9,12,5,0,0,9,7,3,17,2,0,0,13,8,10,15,6,0,1,3,0,0,0,0,0,0,9,2,5,11,21,0,0,5,9,1,0,4,0,0,16,3,1,5,1,0,1,11,9,5,0,0,0,0,3,0,0],"2015":[0,1,0,0,1,5,14,12,8,0,2,1,8,11,0,13,0,0,0,9,7,18,10,0,0,4,23,14,24,9,3,2,16,29,17,20,15,3,3,26,28,13,13,0,10,1,10,10,0,11,16,2,0,5,2,10,0,3,0,0,9,7,5,6,4,0,2,27,19,16,31,13,0,0,5,20,22,14,7,0,0,26,9,10,0,0,0,12,22,21,17,7,14,0,0,25,11,20,0,11,0,2,27,28,16,8,10,0,0,19,16,16,8,8,0,0,4,6,29,7,6,0,7,13,20,14,3,5,0,1,1,8,6,30,4,0,3,3,4,0,0,0,0,0,1,2,1,0,0,0,0,0,10,0,1,11,0,0,3,4,2,3,2,0,0,0,2,2,12,6,0,0,1,0,4,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,5,2,0,0,0,0,2,14,2,0,0,0,1,3,3,10,0,0,1,3,7,8,9,0,0,6,12,15,7,4,3,3,11,10,7,0,0,0,0,4,9,1,0,14,0,0,0,0,8,4,21,0,0,9,0,0,0,0,0,0,2,9,0,3,3,0,2,4,3,0,0,8,0,0,6,8,0,7,3,0,0,16,8,4,7,6,0,0,9,12,33,11,13,0,0,0,10,7,6,10,1,11,18,21,5,10,2,0,0,8,4,33,6,0,0,2,4,0,5,7,4,0,2,12,11,3,5,0,0,2,7,3,6,3,0,0,0,0,11,7,4,15,0,0,8,14,0,6,3,0,0,1,0,0,0,0,0,1,5,3,0,0],"2016":[0,0,0,5,1,2,5,8,0,4,1,2,10,4,11,0,4,11,17,13,1,0,0,0,0,7,4,7,10,0,0,7,12,6,4,7,3,0,11,6,17,8,13,0,8,13,8,5,7,0,0,0,4,26,18,17,7,6,5,8,5,7,5,8,0,0,11,3,6,1,7,0,4,8,5,7,2,10,0,0,4,10,10,19,12,0,0,8,4,0,6,1,0,0,1,13,9,4,9,0,0,2,0,0,0,0,0,0,0,5,5,10,4,0,0,0,3,11,0,4,0,0,6,8,4,0,2,0,0,5,11,0,0,0,0,0,1,0,9,1,2,1,0,0,2,0,3,6,0,0,0,7,0,0,0,0,0,2,6,5,1,6,0,0,2,6,10,8,0,0,0,0,1,2,0,0,0,0,2,0,8,8,1,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,6,0,0,4,2,13,1,0,0,0,0,4,0,0,1,0,0,0,0,0,0,0,0,0,2,4,0,3,12,0,0,1,7,3,0,7,0,1,0,7,0,0,0,0,0,3,2,0,0,3,0,0,3,5,9,0,9,0,0,6,7,2,1,1,0,0,0,0,3,2,1,0,0,0,3,1,1,4,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,3,0,18,8,0,0,0,0,0,0,0,0,0,7,9,0,2,10,0,0,0,7,0,0,4,2,3,1,0,0,0,0,0,0,0,5,1,0,5,15,1,3,2,0,0,3,4,7,3,0,0,0,0,7,17,6,4,0],"2017":[0,0,3,0,0,1,0,0,1,1,6,5,1,0,0,1,2,3,4,9,0,0,0,3,1,0,0,0,0,0,3,6,2,4,1,0,3,16,7,19,12,3,4,5,5,10,8,11,0,0,0,1,5,5,6,0,0,2,1,3,1,2,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,1,3,4,0,0,0,4,2,1,4,1,0,1,5,5,1,0,0,0,1,3,1,9,5,0,0,1,0,1,0,0,1,0,0,0,2,0,0,0,0,0,10,8,0,0,2,0,3,12,8,9,4,0,0,0,9,2,0,8,0,0,0,2,2,2,2,0,0,0,4,4,4,1,0,1,0,3,0,0,2,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,1,1,4,5,1,3,0,0,0,8,0,0,1,0,1,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,1,0,0,5,0,0,0,4,5,0,3,0,0,0,0,1,0,0,1,0,0,0,0,0,9,1,0,6,17,9,4,5,0,0,6,9,4,1,7,0,1,9,4,2,0,0,0,1,0,0,1,6,0,0,0,0,2,0,7,12,0,0,3,2,3,2,5,7,0,9,0,1,4,0,1,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,4,0,0,1,3,0,0,1,0,0,0,0,0,2,3,0,0,0,0,2,3,4,0,0],"2018":[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,8,4,1,3,2,0,0,0,0,0,4,0,0,1,4,0,1,3,2,0,4,2,0,1,0,0,0,0,0,0,1,9,0,0,0,3,0,0,0,0,1,0,0,0,2,2,0,0,3,0,0,0,3,0,0,0,0,3,0,0,0,0,4,1,3,0,0,0,0,0,0,0,0,0,1,0,0,0,21,2,0,0,0,2,0,3,0,2,0,0,0,0,0,0,1,0,0,0,0,0,0,6,0,0,0,2,5,2,6,0,0,1,0,1,0,1,0,0,1,3,1,7,5,0,0,0,6,1,2,0,1,0,1,0,0,0,0,0,0,0,3,0,1,1,0,0,0,0,2,0,0,0,0,0,0,0,0,1,0,0,7,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,1,0,0,5,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,2,0,0,3,3,0,5,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2019":[0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,8,0,0,2,0,7,3,2,0,3,8,4,7,10,4,0,0,5,7,6,3,1,0,7,13,11,10,17,16,0,6,14,6,9,22,7,0,0,8,4,3,17,5,2,0,0,10,3,0,7,3,0,2,8,11,4,2,0,0,9,0,2,4,0,0,0,0,4,7,5,2,0,0,3,0,3,2,0,0,0,7,0,3,3,2,0,0,5,9,7,4,14,0,0,1,0,0,9,2,0,0,0,3,3,0,3,0,0,2,1,0,2,2,0,0,2,0,3,0,2,0,1,3,7,4,7,6,0,0,1,11,3,2,1,0,0,0,0,1,0,2,0,0,5,10,5,0,0,0,0,0,4,2,5,8,0,0,0,7,6,2,11,0,0,15,3,2,3,0,2,0,3,12,0,5,2,1,0,12,2,4,2,1,0,0,9,3,6,0,11,0,0,2,7,7,8,1,0,0,0,2,1,9,5,0,0,0,0,2,4,2,0,0,11,3,4,0,6,0,0,3,0,1,5,1,0,2,11,6,1,1,0,0,0,3,3,4,3,1,0,0,10,3,2,8,2,0,0,1,1,0,0,0,0,0,19,11,9,2,3,1,0,2,2,1,8,2,0,0,2,4,2,2,1,2,0,5,6,1,5,3,0,0,7,2,1,0,0,0,0,5,1,0,4,4,0,0,0,2,3,6,0,0,0,0,1,12,6,6,0,0,3,1,0,0,4,0,0,2,0],"2020":[0,11,7,0,0,1,0,1,0,0,0,1,1,2,0,0,15,0,0,0,1,0,0,7,0,0,8,4,1,6,3,0,0,6,0,0,1,2,0,2,0,1,0,4,1,0,0,0,0,3,3,2,0,0,0,2,4,2,8,0,0,0,10,3,7,0,0,4,1,2,3,5,0,0,0,0,4,0,2,0,0,1,0,4,0,4,3,0,0,2,4,3,3,1,0,0,4,2,1,0,0,0,0,1,1,1,0,4,0,0,5,7,2,4,6,0,0,0,2,0,0,0,0,0,1,4,0,1,3,0,0,6,4,2,0,1,0,0,10,0,3,0,1,0,2,0,1,1,7,6,0,0,2,3,1,3,0,0,0,2,4,2,0,2,2,4,1,1,10,3,5,0,0,3,4,1,4,3,0,0,6,3,4,1,0,0,0,6,4,1,1,2,0,0,3,6,1,1,1,0,0,0,1,1,0,1,0,1,3,5,8,1,4,0,0,0,0,1,5,3,0,2,9,3,6,2,6,1,1,3,10,6,4,3,0,0,0,2,3,1,5,0,5,0,1,1,0,1,1,0,0,2,9,7,3,0,0,14,3,5,2,1,0,0,1,0,5,0,2,2,1,1,3,0,1,1,0,0,0,1,4,2,1,0,0,3,3,5,2,2,0,0,0,2,2,2,6,0,0,6,2,2,4,1,0,0,0,0,3,4,0,0,0,1,0,0,2,2,0,0,3,2,1,1,3,0,0,0,6,1,0,0,0,0,1,1,0,0,0,0,0,2,1,5,1,1,0,0,0,3,2,3,2,0,0,0,3,1,0,0,0,0,5,1,0,0],"2021":[0,0,0,1,0,0,5,7,0,0,0,0,0,0,1,0,0,0,2,1,0,3,1,0,2,8,1,2,4,0,0,1,0,2,1,2,0,0,5,9,11,6,0,0,0,7,2,0,0,0,0,0,0,0,2,2,0,0,0,0,0,2,2,0,0,6,14,4,4,4,0,0,2,4,4,4,2,2,0,4,0,0,0,0,0,0,0,0,0,9,0,0,2,0,2,0,0,0,0,0,0,2,4,0,0,0,0,0,11,6,6,2,6,0,0,5,1,0,1,0,0,0,0,4,0,3,4,0,4,3,2,1,2,2,0,0,3,2,0,0,3,0,0,0,2,2,0,0,4,0,0,2,5,1,4,0,3,3,1,3,1,0,0,0,0,0,0,0,0,0,0,4,7,2,5,0,0,0,2,1,4,8,2,0,2,4,2,8,0,2,0,0,6,1,6,0,2,0,0,10,0,0,0,0,1,0,6,9,7,2,0,0,4,10,7,5,12,2,0,0,6,2,2,6,6,2,2,8,11,8,4,5,0,0,3,4,4,8,11,0,0,6,6,9,4,8,0,0,0,10,12,8,3,0,0,7,3,8,13,10,0,13,7,20,17,4,12,0,0,2,3,10,3,5,0,0,2,7,4,9,7,0,0,3,5,2,16,10,0,0,13,9,8,10,9,0,0,3,2,8,7,5,0,0,11,6,2,4,9,0,0,10,4,8,2,5,1,0,6,7,4,5,5,0,0,4,1,1,0,1,0,0,7,4,1,2,0,0,0,9,1,3,2,0,0,0,8,1,1,0,17,0,0,3,2,2,6,0,0,0,4,1,1,10,0],"2022":[0,0,8,1,9,3,2,0,0,4,3,4,3,1,0,0,7,10,3,14,16,0,0,3,2,14,6,9,2,0,6,23,39,19,1,1,1,2,17,14,2,8,0,0,4,6,3,6,14,1,1,2,17,13,8,6,0,0,13,5,2,9,9,0,5,0,0,5,5,4,0,1,5,1,9,6,6,3,0,7,1,8,8,16,0,0,15,7,6,5,10,4,0,4,12,7,13,7,0,0,5,3,7,15,3,0,0,3,1,3,5,5,0,3,15,7,9,3,6,0,0,5,6,4,9,3,0,0,5,11,5,6,6,0,0,1,3,5,2,10,1,0,4,0,0,0,0,0,0,0,1,0,0,11,0,0,6,10,0,2,2,0,0,9,3,9,10,2,0,0,0,0,5,5,7,0,0,1,4,2,6,6,0,0,0,1,4,0,1,0,0,0,0,0,7,0,0,0,5,4,2,3,5,3,2,8,12,9,5,4,1,3,18,4,2,0,0,0,0,3,11,5,4,5,0,0,3,2,3,4,5,0,0,1,0,10,3,10,0,0,3,6,3,15,6,0,0,2,10,1,2,0,0,0,4,2,2,1,5,0,0,0,1,5,4,2,0,0,2,6,7,4,1,0,0,2,3,5,1,8,0,0,2,4,2,6,8,0,0,4,2,0,3,8,0,0,5,6,2,7,0,0,2,2,8,6,2,0,0,0,0,0,4,3,0,0,0,0,1,5,4,7,0,0,0,4,8,0,0,0,0,2,4,5,6,1,1,0,7,2,3,5,13,0,0,7,3,8,9,7,0,0,7,7,4,14,11,0,0,0,7,8,0,0,0],"2023":[0,0,0,1,1,0,0,0,0,3,11,10,2,0,0,0,0,0,3,3,0,0,8,3,7,2,2,0,0,2,6,3,5,11,0,0,0,5,7,2,0,1,0,9,2,0,3,1,0,0,1,4,32,3,3,0,1,0,6,2,3,4,0,0,2,10,3,7,0,0,0,1,1,0,8,2,0,0,1,2,14,3,14,0,4,2,7,3,20,3,0,0,3,16,5,1,18,5,0,0,2,2,12,3,0,0,18,3,12,7,15,1,1,1,15,8,4,11,0,2,6,10,9,8,6,0,6,4,5,5,7,6,0,0,2,7,2,6,2,0,0,11,7,0,0,0,0,0,0,6,6,13,3,0,0,8,2,19,2,9,0,0,0,0,8,5,0,0,0,0,7,13,4,7,0,0,8,10,7,5,1,0,0,9,0,4,0,4,0,0,6,9,2,1,14,0,3,4,6,2,8,7,0,0,4,4,2,2,6,0,0,5,6,0,1,1,0,0,0,0,0,5,6,0,0,0,2,7,4,2,0,0,7,2,5,3,0,0,0,1,7,0,5,4,0,0,0,5,6,10,11,0,0,0,6,1,0,11,0,0,1,5,8,2,0,0,0,4,4,3,1,9,0,0,1,6,1,5,0,0,0,2,4,1,10,7,3,0,2,2,3,9,3,0,0,6,4,1,0,0,0,0,5,3,4,6,0,0,0,4,7,5,7,1,0,0,7,1,5,6,5,0,0,2,7,7,0,1,0,0,4,11,2,3,3,0,0,3,2,7,22,1,0,5,4,12,3,11,1,0,0,3,0,4,2,1,0,0,0,5,0,0,0,0,0],"2024":[0,5,2,7,3,0,0,2,8,3,2,6,0,0,0,8,3,4,5,0,0,9,5,4,6,2,0,0,3,3,5,3,13,0,0,10,13,8,8,10,0,0,7,7,3,8,22,0,0,0,1,0,1,0,0,2,5,17,11,9,5,0,0,1,15,14,18,3,0,0,14,10,3,1,9,0,0,17,11,3,9,14,0,0,8,17,7,5,12,0,0,6,11,0,11,15,0,0,7,11,2,15,9,0,0,3,8,5,0,3,0,0,2,1,6,0,2,0,0,4,10,12,5,4,0,0,7,7,5,12,7,0,0,7,8,14,4,7,0,0,0,0,3,0,0,0,0,0,2,8,9,6,0,0,10,5,7,7,5,0,0,9,10,1,7,17,0,0,11,13,0,19,12,4,0,8,14,15,5,15,0,0,3,17,11,0,5,0,0,8,9,15,7,7,4,0,8,7,8,5,1,0,0,7,7,11,10,10,0,0,2,5,2,3,0,0,2,3,0,9,13,6,0,0,4,6,1,1,6,0,0,7,7,8,9,3,0,2,9,6,12,3,6,0,0,0,1,3,2,6,2,0,3,11,6,7,14,0,2,4,14,7,1,0,0,0,1,5,2,4,6,0,0,5,18,10,3,12,0,0,10,11,11,5,2,5,2,4,3,21,14,1,0,22,0,0,0,0,0,0,0,9,5,1,6,10,0,4,11,4,0,0,0,0,1,2,6,3,3,0,0,3,16,4,6,5,0,0,0,4,5,4,0,0,0,0,3,2,3,4,3,0,0,1,4,5,11,9,0,0,8,1,11,10,16,0,0,10,5,0,8,0,0,0,2,6],"2025":[0,9,4,0,0,4,7,11,2,1,0,0,8,6,5,8,5,0,0,0,8,19,4,2,0,5,6,14,6,14,2,0,0,25,2,0,2,0,0,0,9,11,2,2,6,0,3,0,8,4,9,6,0,4,5,11,1,9,5,1,1,4,2,8,9,5,0,0,2,9,8,5,3,2,2,4,4,6,0,2,0,2,3,1,2,7,2,5,3,3,13,8,6,3,0,0,3,2,4,10,7,0,0,6,3,16,4,12,0,0,4,8,4,6,9,0,0,2,6,5,6,10,0,0,1,4,8,14,5,0,0,0,3,2,3,4,0,0,5,17,2,4,0,0,0,0,2,7,8,8,1,0,6,6,5,4,0,0,0,7,4,6,4,1,0,0,3,2,6,1,12,0,0,4,5,6,2,1,0,0,0,1,0,4,15,0,0,8,12,8,12,4,0,0,9,0,0,0,0,0,0,0,0,0,0,14,0,0,8,4,5,2,4,7,4,1,2,8,10,3,2,0,0,0,0,1,8,2,0,6,6,2,8,6,0,3,7,12,4,5,7,1,0,1,4,12,3,0,0,0,0,0,6,2,3,0,0,2,2,6,5,7,0,0,8,0,2,9,20,0,0,10,10,10,28,6,0,0,40,19,8,5,12,0,0,1,7,2,1,4,0,0,0,11,1,1,4,0,0,3,7,2,7,0,0,0,5,3,1,3,9,0,0,6,0,8,3,3,0,0,5,2,6,9,0,0,0,6,2,2,0,0,0,0,10,5,10,7,1,0,0,6,0,8,2,4,0,0,5,8,6,5,4,0,0,6,2,2,0,0,0,0,5,4,1],"2026":[0,0,1,0,8,6,8,4,7,8,2,11,16,11,5,8,0,0,0,4,1,5,2,0,0,2,4,3,1,5,0,0,0,1,0,3,8,0,0,7,2,0,1,5,0,3,0,24,21,8,1,1,2,10,8,13,1,4,0,0,2,11,16,2,20,0,0,6,5,4,11,19,0,0,5,11,17,9,6,2,0,7,10,17,8,38,0,0,5,7,29,3,12,1,0,28,4,13,15,12,1,14,4,12,10,16,15,1,3,21,7,10,9,8,0,2,7,20,12,21,8,2,0,13,16,19,8,19,0,0,9,19,19,10,12,0,2,31,15,16,12,24,0,0,0,1,2,2,3,0,0,3,5,5,0,8,0,0,3,9,10,16,22,0,0,14,13,14,6,0,0,0,5,1,0,0,0,0,0,0,15,20,13,1,2,0,7,10,9,14,9,0,2,7,13,11,23,10,0,1,4,20,9,6,24,3,0,17,14,15,4,10,0,0,9,25,17,6,1,0,0,9,19,18,18,7,6,0,15,23,6,4,13,0,0,2,9,16,11,14,1,0,15,2,21,14,31,0,0,0,9,6,13,9,0,0,12,6,12,9,4,0,0,7,5,5,5,3,1,1,5,7,14,13,0,0,0,14,27,12,14,8,0,0,0,7,2,7,11,0,0,10,13,1,12,10,0,0,1,10,11,13,18,0,0,9,17,7,15,10,0,0,12,12,0,20,22,0,0,20,15,10,12,10,0,0,5,33,12,1,0,1,2,21,16,14,13,7,0,0,22,11,4,11,14,0,1,15,20,32,18,13,4,0,0,0,0,0,0,0,0,0,0,0,0]};
 
 const CELL = 11, GAP = 2, PITCH = CELL + GAP;
-const LABEL_W = 70, DAY_W = 26, TOP_PAD = 16;
+const DAY_W = 26;
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
@@ -198,45 +215,41 @@ for (const [value, label] of tiles) {
   document.getElementById('tiles').appendChild(tile);
 }
 
-// Chart
+// Heatmap: one scrollable row per year with a sticky year label
 const ROW_H = 7 * PITCH + 14;
 const gridW = 54 * PITCH;
-const svgW = LABEL_W + DAY_W + gridW;
-const svgH = TOP_PAD + years.length * ROW_H;
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const svg = document.createElementNS(SVG_NS, 'svg');
-svg.setAttribute('width', svgW);
-svg.setAttribute('height', svgH);
-svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
-
 const cellColor = ['var(--cell-0)', 'var(--cell-1)', 'var(--cell-2)', 'var(--cell-3)', 'var(--cell-4)'];
 const tooltip = document.getElementById('tooltip');
+const chartEl = document.getElementById('chart');
 
-years.forEach((year, rowIndex) => {
-  const rowY = TOP_PAD + rowIndex * ROW_H;
-  const gridX = LABEL_W + DAY_W;
+years.forEach(year => {
+  const row = document.createElement('div');
+  row.className = 'year-row';
+  const gutter = document.createElement('div');
+  gutter.className = 'year-gutter';
+  const yearName = document.createElement('div');
+  yearName.className = 'year-name';
+  yearName.textContent = year;
+  const yearSum = document.createElement('div');
+  yearSum.className = 'year-sum';
+  yearSum.textContent = DATA[year].reduce((sum, count) => sum + count, 0).toLocaleString();
+  gutter.append(yearName, yearSum);
+  row.appendChild(gutter);
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('width', DAY_W + gridW);
+  svg.setAttribute('height', ROW_H);
+  svg.setAttribute('viewBox', `0 0 ${DAY_W + gridW} ${ROW_H}`);
+  const gridX = DAY_W;
   const startOffset = new Date(Date.UTC(year, 0, 1)).getUTCDay();
-
-  const yearLabel = document.createElementNS(SVG_NS, 'text');
-  yearLabel.setAttribute('class', 'year-label');
-  yearLabel.setAttribute('x', 0);
-  yearLabel.setAttribute('y', rowY + 24);
-  yearLabel.textContent = year;
-  svg.appendChild(yearLabel);
-
-  const yearTotal = document.createElementNS(SVG_NS, 'text');
-  yearTotal.setAttribute('class', 'year-total');
-  yearTotal.setAttribute('x', 0);
-  yearTotal.setAttribute('y', rowY + 40);
-  yearTotal.textContent = DATA[year].reduce((sum, count) => sum + count, 0).toLocaleString();
-  svg.appendChild(yearTotal);
 
   for (const weekday of [1, 3, 5]) {
     const dayLabel = document.createElementNS(SVG_NS, 'text');
     dayLabel.setAttribute('class', 'axis-label');
     dayLabel.setAttribute('x', gridX - 6);
     dayLabel.setAttribute('text-anchor', 'end');
-    dayLabel.setAttribute('y', rowY + 12 + weekday * PITCH + CELL - 2);
+    dayLabel.setAttribute('y', 12 + weekday * PITCH + CELL - 2);
     dayLabel.textContent = DAYS[weekday].slice(0, 1);
     svg.appendChild(dayLabel);
   }
@@ -248,7 +261,7 @@ years.forEach((year, rowIndex) => {
     const monthLabel = document.createElementNS(SVG_NS, 'text');
     monthLabel.setAttribute('class', 'axis-label');
     monthLabel.setAttribute('x', gridX + week * PITCH);
-    monthLabel.setAttribute('y', rowY + 8);
+    monthLabel.setAttribute('y', 8);
     monthLabel.textContent = monthName;
     svg.appendChild(monthLabel);
   });
@@ -261,7 +274,7 @@ years.forEach((year, rowIndex) => {
     const rect = document.createElementNS(SVG_NS, 'rect');
     rect.setAttribute('class', 'day');
     rect.setAttribute('x', gridX + week * PITCH);
-    rect.setAttribute('y', rowY + 12 + weekday * PITCH);
+    rect.setAttribute('y', 12 + weekday * PITCH);
     rect.setAttribute('width', CELL);
     rect.setAttribute('height', CELL);
     rect.setAttribute('rx', 2);
@@ -271,9 +284,12 @@ years.forEach((year, rowIndex) => {
     rect.dataset.date = fmtDate(date);
     svg.appendChild(rect);
   });
+
+  row.appendChild(svg);
+  chartEl.appendChild(row);
 });
 
-svg.addEventListener('pointermove', event => {
+function showCellTooltip(event) {
   const target = event.target;
   if (!(target instanceof SVGRectElement)) { tooltip.style.display = 'none'; return; }
   tooltip.replaceChildren();
@@ -282,25 +298,31 @@ svg.addEventListener('pointermove', event => {
   strong.textContent = count === 1 ? '1 contribution' : count.toLocaleString() + ' contributions';
   tooltip.append(strong, document.createTextNode(' on ' + target.dataset.date));
   tooltip.style.display = 'block';
-  tooltip.style.left = Math.min(event.clientX + 12, window.innerWidth - tooltip.offsetWidth - 8) + 'px';
+  tooltip.style.left = Math.min(Math.max(8, event.clientX + 12), window.innerWidth - tooltip.offsetWidth - 8) + 'px';
   tooltip.style.top = (event.clientY - 36) + 'px';
+}
+chartEl.addEventListener('pointermove', showCellTooltip);
+chartEl.addEventListener('pointerdown', showCellTooltip);
+chartEl.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
+chartEl.addEventListener('scroll', () => { tooltip.style.display = 'none'; }, { passive: true });
+document.addEventListener('pointerdown', event => {
+  if (!(event.target instanceof SVGElement)) tooltip.style.display = 'none';
 });
-svg.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
-document.getElementById('chart').appendChild(svg);
 
 // Monthly totals line chart
-{
-  const firstYear = years[0];
-  const monthly = Array.from({ length: years.length * 12 }, (_, index) => ({
-    year: firstYear + Math.floor(index / 12),
-    month: index % 12,
-    total: 0,
-  }));
-  for (const day of allDays) {
-    monthly[(day.date.getUTCFullYear() - firstYear) * 12 + day.date.getUTCMonth()].total += day.count;
-  }
+const firstYear = years[0];
+const monthly = Array.from({ length: years.length * 12 }, (_, index) => ({
+  year: firstYear + Math.floor(index / 12),
+  month: index % 12,
+  total: 0,
+}));
+for (const day of allDays) {
+  monthly[(day.date.getUTCFullYear() - firstYear) * 12 + day.date.getUTCMonth()].total += day.count;
+}
 
-  const width = svgW, height = 240;
+function drawLineChart() {
+  const container = document.getElementById('lineChart');
+  const width = Math.max(300, container.clientWidth), height = 240;
   const margin = { top: 10, right: 8, bottom: 22, left: 44 };
   const plotW = width - margin.left - margin.right;
   const plotH = height - margin.top - margin.bottom;
@@ -332,7 +354,9 @@ document.getElementById('chart').appendChild(svg);
     lineSvg.appendChild(tick);
   }
 
+  const yearStep = plotW / years.length < 34 ? 2 : 1;
   years.forEach((year, yearIndex) => {
+    if (yearIndex % yearStep !== 0) return;
     const tick = document.createElementNS(SVG_NS, 'text');
     tick.setAttribute('class', 'axis-label');
     tick.setAttribute('x', xAt(yearIndex * 12));
@@ -399,8 +423,14 @@ document.getElementById('chart').appendChild(svg);
     tooltip.style.display = 'none';
   });
 
-  document.getElementById('lineChart').appendChild(lineSvg);
+  container.replaceChildren(lineSvg);
 }
+drawLineChart();
+let lineResizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(lineResizeTimer);
+  lineResizeTimer = setTimeout(drawLineChart, 150);
+});
 
 // Legend
 const legend = document.getElementById('legend');
